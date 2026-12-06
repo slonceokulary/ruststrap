@@ -53,7 +53,9 @@ impl<A: App> Runner<A> {
         self.raster.update_textures(&textures_delta);
         let size = window.inner_size();
         if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
-            let primitives = self.ctx.tessellate(output.shapes, output.pixels_per_point);
+            let primitives = self
+                .ctx
+                .tessellate(super::sdf::convert(output.shapes), output.pixels_per_point);
             if gfx.surface.resize(w, h).is_ok()
                 && let Ok(mut buffer) = gfx.surface.buffer_mut()
             {

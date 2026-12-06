@@ -1,6 +1,6 @@
 [package]
 name = "ruststrap"
-version = "1.0.0-beta.1"
+version = "1.0.0-beta.2"
 edition = "2024"
 description = "A fast, Rust-powered alternative bootstrapper for Roblox (a Rust rewrite of Fishstrap)"
 license = "MIT"

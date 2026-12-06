@@ -5,6 +5,7 @@ pub mod installer_window;
 pub mod launch_menu;
 mod raster;
 mod runner;
+mod sdf;
 pub mod settings_window;
 pub mod theme;
 

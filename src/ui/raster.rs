@@ -195,7 +195,19 @@ impl Rasterizer {
                         band.buffer[row + cx0..row + cx1].fill(0);
                     }
                 }
-                Primitive::Callback(_) => {}
+                Primitive::Callback(callback) => {
+                    if let Some(shape) =
+                        callback.callback.downcast_ref::<crate::ui::sdf::SdfShape>()
+                    {
+                        let mut target = crate::ui::sdf::Target {
+                            buffer: &mut *band.buffer,
+                            width: band.width,
+                            y0: band.y0,
+                            clip: (cx0, cx1, cy0, cy1),
+                        };
+                        crate::ui::sdf::draw(&mut target, ppp, shape, blend);
+                    }
+                }
             }
         }
     }
