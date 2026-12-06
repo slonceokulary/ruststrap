@@ -8,6 +8,7 @@ A Roblox bootstrapper for Windows. A full rewrite of [Fishstrap](https://github.
 in Rust, with a Potato mode that gets the most FPS out of low-end PCs.
 
 **[Download the latest version](https://github.com/slonceokulary/ruststrap/releases/latest)** ·
+[Website](https://slonceokulary.github.io/ruststrap-site/) ·
 [Potato mode](#potato-mode) ·
 [FAQ](#faq) ·
 [Building](#building)
