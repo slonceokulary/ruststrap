@@ -5,22 +5,55 @@ use std::path::Path;
 use md5::{Digest, Md5};
 
 pub fn compare_versions(a: &str, b: &str) -> Ordering {
-    fn parts(s: &str) -> Vec<u64> {
-        s.trim()
-            .trim_start_matches(['v', 'V'])
-            .split(['.', '-', '+'])
+    fn split(s: &str) -> (Vec<u64>, Option<&str>) {
+        let s = s.trim().trim_start_matches(['v', 'V']);
+        let s = s.split('+').next().unwrap_or_default();
+        let (core, pre) = match s.split_once('-') {
+            Some((core, pre)) => (core, Some(pre)),
+            None => (s, None),
+        };
+        let nums = core
+            .split('.')
             .map_while(|p| p.parse::<u64>().ok())
-            .collect()
+            .collect();
+        (nums, pre.filter(|p| !p.is_empty()))
     }
-    let (pa, pb) = (parts(a), parts(b));
-    let len = pa.len().max(pb.len());
+    fn compare_pre(a: &str, b: &str) -> Ordering {
+        let mut left = a.split('.');
+        let mut right = b.split('.');
+        loop {
+            match (left.next(), right.next()) {
+                (None, None) => return Ordering::Equal,
+                (None, Some(_)) => return Ordering::Less,
+                (Some(_), None) => return Ordering::Greater,
+                (Some(x), Some(y)) => {
+                    let ord = match (x.parse::<u64>(), y.parse::<u64>()) {
+                        (Ok(x), Ok(y)) => x.cmp(&y),
+                        (Ok(_), Err(_)) => Ordering::Less,
+                        (Err(_), Ok(_)) => Ordering::Greater,
+                        (Err(_), Err(_)) => x.cmp(y),
+                    };
+                    if ord != Ordering::Equal {
+                        return ord;
+                    }
+                }
+            }
+        }
+    }
+    let ((na, pa), (nb, pb)) = (split(a), split(b));
+    let len = na.len().max(nb.len());
     for i in 0..len {
-        let ord = pa.get(i).unwrap_or(&0).cmp(pb.get(i).unwrap_or(&0));
+        let ord = na.get(i).unwrap_or(&0).cmp(nb.get(i).unwrap_or(&0));
         if ord != Ordering::Equal {
             return ord;
         }
     }
-    Ordering::Equal
+    match (pa, pb) {
+        (None, None) => Ordering::Equal,
+        (None, Some(_)) => Ordering::Greater,
+        (Some(_), None) => Ordering::Less,
+        (Some(x), Some(y)) => compare_pre(x, y),
+    }
 }
 
 pub fn version_minor(v: &str) -> Option<u64> {
@@ -130,6 +163,25 @@ mod tests {
         assert_eq!(compare_versions("v1.2.0", "1.10.0"), Ordering::Less);
         assert_eq!(compare_versions("2.0", "1.99.99"), Ordering::Greater);
         assert_eq!(compare_versions("1.2", "1.2.0"), Ordering::Equal);
+        assert_eq!(
+            compare_versions("1.0.0-beta.1", "v1.0.0-beta.2"),
+            Ordering::Less
+        );
+        assert_eq!(
+            compare_versions("1.0.0-beta.2", "1.0.0-beta.10"),
+            Ordering::Less
+        );
+        assert_eq!(compare_versions("1.0.0-beta.3", "v1.0.0"), Ordering::Less);
+        assert_eq!(compare_versions("1.0.0", "1.0.0-beta.3"), Ordering::Greater);
+        assert_eq!(
+            compare_versions("1.0.0-alpha", "1.0.0-beta"),
+            Ordering::Less
+        );
+        assert_eq!(
+            compare_versions("1.0.0-beta.3", "1.0.0-beta.3"),
+            Ordering::Equal
+        );
+        assert_eq!(compare_versions("0.9.9", "1.0.0-beta.1"), Ordering::Less);
         assert_eq!(
             compare_versions("0.654.0.6540123", "0.655.0.6550001"),
             Ordering::Less

@@ -47,10 +47,7 @@ fn main() {
     let mut res = winresource::WindowsResource::new();
     res.set_icon(ico_path.to_str().unwrap());
     res.set("ProductName", "Ruststrap");
-    res.set(
-        "FileDescription",
-        "Ruststrap",
-    );
+    res.set("FileDescription", "Ruststrap");
     res.set("CompanyName", "Ruststrap contributors");
     res.set("LegalCopyright", "MIT License");
     res.set_manifest(
