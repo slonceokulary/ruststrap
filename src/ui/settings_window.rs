@@ -100,7 +100,7 @@ impl Page {
             }
             Page::Behaviour => "launch update matchmaking cleaner cache",
             Page::Deployment => "channel version reinstall distribution vng static",
-            Page::Mods => "font cursor sounds avatar",
+            Page::Mods => "font cursor sounds avatar racing wheel pedals thrustmaster controller",
             Page::FastFlags => "fflag flag editor dpi",
             Page::GlobalSettings => "sensitivity transparency text size theme background",
             Page::Appearance => "theme dark light title icon",
@@ -141,6 +141,7 @@ struct SettingsApp {
     cleaner_scan_started: bool,
     page_changed: Instant,
     potato_backup: Option<(RobloxTuning, Optimizations, bool)>,
+    wheel: WheelPanel,
     channel_text: String,
     polished: bool,
     profile_name: String,
@@ -195,6 +196,7 @@ pub fn run_at(start_page: Option<&str>) -> CloseAction {
         cleaner_scan_started: false,
         page_changed: Instant::now(),
         potato_backup: None,
+        wheel: WheelPanel::default(),
         polished: false,
         profile_name: String::new(),
         game_place: String::new(),
@@ -254,6 +256,46 @@ fn centered_column(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
             add(ui);
         });
     });
+}
+
+#[derive(Default)]
+struct WheelPanel {
+    driver: Option<bool>,
+    device: Option<crate::integrations::wheel::Device>,
+    scanned: Option<Instant>,
+    detect: Option<PedalDetect>,
+}
+
+struct PedalDetect {
+    gas: bool,
+    baseline: crate::integrations::wheel::Reading,
+    started: Instant,
+}
+
+impl WheelPanel {
+    fn refresh(&mut self, preferred: &str) {
+        if self
+            .scanned
+            .is_some_and(|t| t.elapsed() < Duration::from_secs(2))
+            && self.device.is_some()
+        {
+            return;
+        }
+        if self
+            .scanned
+            .is_some_and(|t| t.elapsed() < Duration::from_millis(700))
+        {
+            return;
+        }
+        self.scanned = Some(Instant::now());
+        #[cfg(debug_assertions)]
+        if let Some(fake) = crate::integrations::wheel::preview_device() {
+            self.device = Some(fake);
+            return;
+        }
+        self.device =
+            crate::integrations::wheel::pick(&crate::integrations::wheel::devices(), preferred);
+    }
 }
 
 fn row(ui: &mut egui::Ui, title: &str, hint: &str, add: impl FnOnce(&mut egui::Ui)) {
@@ -1179,6 +1221,232 @@ impl SettingsApp {
                         Err(e) => crate::platform::win::error(&e),
                     }
                 }
+            },
+        );
+
+        self.section_racing_wheel(ui);
+    }
+
+    fn section_racing_wheel(&mut self, ui: &mut egui::Ui) {
+        use crate::integrations::wheel;
+        theme::section(ui, "Racing wheel");
+        theme::hint(
+            ui,
+            "Drive in Roblox with a racing wheel and pedals. Made for the Thrustmaster TX and works with most wheels. Nothing extra to install.",
+        );
+        ui.add_space(6.0);
+        toggle(
+            ui,
+            "Use a racing wheel",
+            "Active whenever Roblox is running.",
+            &mut self.settings.racing_wheel.enabled,
+        );
+        #[cfg(debug_assertions)]
+        if std::env::var_os("RUSTSTRAP_PREVIEW_WHEEL").is_some()
+            && self.settings.racing_wheel.gas.is_none()
+        {
+            self.settings.racing_wheel.enabled = true;
+            self.settings.racing_wheel.gas = Some(wheel::Pedal {
+                axis: 1,
+                rest: 65535,
+                pressed: 0,
+            });
+        }
+        if !self.settings.racing_wheel.enabled {
+            return;
+        }
+        ui.ctx().request_repaint_after(Duration::from_millis(33));
+        self.wheel.refresh(&self.settings.racing_wheel.device_name);
+
+        let driver = *self
+            .wheel
+            .driver
+            .get_or_insert_with(wheel::driver_installed);
+        let mut recheck = false;
+        row(
+            ui,
+            "Smooth analog steering (optional)",
+            if driver {
+                "ViGEmBus is installed, so the wheel works as an Xbox controller with smooth steering and pedals."
+            } else {
+                "Works without it: the wheel drives with the W, A, S and D keys. Install the free ViGEmBus driver for smoother analog steering."
+            },
+            |ui| {
+                if driver {
+                    icon::show(ui, icon::CHECK, 20.0, theme::EMBER);
+                } else {
+                    if theme::button(ui, "Check again").clicked() {
+                        recheck = true;
+                    }
+                    ui.add_space(8.0);
+                    if theme::primary_button(ui, "Download").clicked() {
+                        utilities::open_url(wheel::VIGEMBUS_URL);
+                    }
+                }
+            },
+        );
+        if recheck {
+            self.wheel.driver = None;
+        }
+
+        let device = self.wheel.device.clone();
+        let reading = device.as_ref().and_then(wheel::read);
+        row(
+            ui,
+            "Wheel",
+            match &device {
+                Some(d) => d.name.as_str(),
+                None => "No wheel found. Plug it in and install the Thrustmaster drivers.",
+            },
+            |ui| {
+                if device.is_some() {
+                    icon::show(ui, icon::CHECK, 20.0, theme::EMBER);
+                }
+            },
+        );
+        let (Some(device), Some(reading)) = (device, reading) else {
+            return;
+        };
+
+        if let Some(detect) = &self.wheel.detect
+            && let Some(found) = wheel::detect_pedal(
+                &detect.baseline,
+                &reading,
+                &device,
+                self.settings.racing_wheel.steering_axis,
+            )
+        {
+            let w = &mut self.settings.racing_wheel;
+            if detect.gas {
+                w.gas = Some(found);
+            } else {
+                w.brake = Some(found);
+            }
+            w.device_name = device.name.clone();
+            self.wheel.detect = None;
+            self.snack(format!(
+                "{} {}",
+                tr("Pedal set to axis"),
+                wheel::AXIS_NAMES[found.axis as usize]
+            ));
+        }
+        if self
+            .wheel
+            .detect
+            .as_ref()
+            .is_some_and(|d| d.started.elapsed() > Duration::from_secs(20))
+        {
+            self.wheel.detect = None;
+        }
+
+        let pad = wheel::map(&reading, &device, &self.settings.racing_wheel);
+        theme::content_card(ui, |ui| {
+            let p = theme::palette(ui.ctx());
+            for (label, value, centered) in [
+                ("Steering", pad.thumb_lx as f32 / i16::MAX as f32, true),
+                ("Gas", pad.right_trigger as f32 / 255.0, false),
+                ("Brake", pad.left_trigger as f32 / 255.0, false),
+            ] {
+                ui.horizontal(|ui| {
+                    ui.add_sized(
+                        [90.0, 20.0],
+                        egui::Label::new(
+                            RichText::new(tr(label)).size(13.0).color(p.text_secondary),
+                        ),
+                    );
+                    let (rect, _) = ui.allocate_exact_size(
+                        egui::vec2(ui.available_width(), 10.0),
+                        egui::Sense::hover(),
+                    );
+                    let painter = ui.painter();
+                    painter.rect_filled(rect, 5.0, p.control);
+                    let fill = if centered {
+                        let mid = rect.center().x;
+                        let end = mid + value * rect.width() / 2.0;
+                        egui::Rect::from_x_y_ranges(mid.min(end)..=mid.max(end), rect.y_range())
+                    } else {
+                        egui::Rect::from_min_size(
+                            rect.min,
+                            egui::vec2(rect.width() * value, rect.height()),
+                        )
+                    };
+                    if fill.width() > 0.5 {
+                        painter.rect_filled(fill, 5.0, theme::RUST);
+                    }
+                    if centered {
+                        painter.line_segment(
+                            [rect.center_top(), rect.center_bottom()],
+                            egui::Stroke::new(1.0, p.text_tertiary),
+                        );
+                    }
+                });
+                ui.add_space(4.0);
+            }
+        });
+
+        for gas in [true, false] {
+            let current = if gas {
+                self.settings.racing_wheel.gas
+            } else {
+                self.settings.racing_wheel.brake
+            };
+            let detecting = self.wheel.detect.as_ref().is_some_and(|d| d.gas == gas);
+            let title = if gas { "Gas pedal" } else { "Brake pedal" };
+            let description = if detecting {
+                if gas {
+                    tr("Press the gas pedal all the way down now.").to_string()
+                } else {
+                    tr("Press the brake pedal all the way down now.").to_string()
+                }
+            } else {
+                match current {
+                    Some(p) => format!(
+                        "{} {}",
+                        tr("Set to axis"),
+                        wheel::AXIS_NAMES[p.axis as usize]
+                    ),
+                    None => tr("Not set up yet. Press Set up, then press the pedal.").to_string(),
+                }
+            };
+            let mut start = false;
+            let mut cancel = false;
+            row(ui, title, &description, |ui| {
+                if detecting {
+                    cancel = theme::button(ui, "Cancel").clicked();
+                } else {
+                    start = theme::primary_button(ui, "Set up").clicked();
+                }
+            });
+            if start {
+                self.wheel.detect = Some(PedalDetect {
+                    gas,
+                    baseline: reading,
+                    started: Instant::now(),
+                });
+            }
+            if cancel {
+                self.wheel.detect = None;
+            }
+        }
+
+        let w = &mut self.settings.racing_wheel;
+        row(
+            ui,
+            "Steering sensitivity",
+            "How far you turn the wheel for full steering in Roblox. Lower means less turning.",
+            |ui| {
+                ui.add(
+                    egui::Slider::new(&mut w.full_lock_percent, 10..=100)
+                        .suffix(tr("% of rotation")),
+                );
+            },
+        );
+        theme::hint(
+            ui,
+            if driver {
+                "Wheel buttons 1 to 10 work as A, B, X, Y, LB, RB, Back, Start, LS and RS. The D-pad stays the D-pad. Set the wheel's rotation in the Thrustmaster Control Panel."
+            } else {
+                "Wheel buttons 1 to 6 press Space, E, F, R, Q and Shift. Keys are only pressed while Roblox is the active window. Set the wheel's rotation in the Thrustmaster Control Panel."
             },
         );
     }

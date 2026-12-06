@@ -50,6 +50,7 @@ cleaner and the uninstaller. On top of that:
 - **Better matchmaking.** Joins the datacenter closest to you and never sends you to another
   continent.
 - **Potato mode** (below).
+- **Racing wheel support.** Drive Roblox cars with a wheel and pedals, like the Thrustmaster TX.
 - **7 languages.** English, Polski, Deutsch, Español, Français, Português (Brasil) and Русский,
   following your Windows language.
 - **One launch window.** Fishstrap's 10 launch window styles got removed because they looked
@@ -96,6 +97,14 @@ The exe isn't code-signed yet, so SmartScreen doesn't know it. Click **More info
 **Can I get more than 240 FPS?**<br>
 No. Roblox caps the frame rate at 240 and ignores the old unlock flag. Going past it needs
 tools Roblox's anti-cheat blocks.
+
+**How do I use a racing wheel?**<br>
+Install the wheel's own drivers (for Thrustmaster, from their support site). In Settings → Mods,
+turn on **Use a racing wheel** and press **Set up** for the gas and brake pedals. That's all:
+the wheel drives with the W, A, S and D keys, pressed as far as you turn and push, and only
+while Roblox is the active window. For smoother analog steering, also install the free
+[ViGEmBus](https://github.com/nefarius/ViGEmBus/releases/latest) driver; Ruststrap then shows
+the wheel to Roblox as an Xbox controller instead.
 
 **I don't have an NVIDIA graphics card.**<br>
 The Roblox and Windows parts of Potato mode work on every PC. The NVIDIA options are greyed out.

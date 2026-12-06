@@ -192,6 +192,12 @@ pub fn run(arg: Option<&str>, test_mode: bool) -> Result<()> {
     }
 
     let stop = Arc::new(AtomicBool::new(false));
+    let wheel_thread = settings.racing_wheel.enabled.then(|| {
+        let wheel = settings.racing_wheel.clone();
+        let stop = stop.clone();
+        let pid = data.process_id;
+        std::thread::spawn(move || crate::integrations::wheel::run_bridge(wheel, stop, pid))
+    });
     let activity = Arc::new(Mutex::new(ActivityWatcher::new(
         data.private_server.clone(),
     )));
@@ -273,6 +279,12 @@ pub fn run(arg: Option<&str>, test_mode: bool) -> Result<()> {
 
     log::info!("[{IDENT}] Roblox has exited");
     stop.store(true, Ordering::Relaxed);
+    if let Some(t) = wheel_thread {
+        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        while !t.is_finished() && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
     let _ = rpc_tx.send(PresenceCommand::Stop);
     if let Some(t) = rpc_thread {
         let deadline = std::time::Instant::now() + Duration::from_secs(5);

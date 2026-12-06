@@ -386,6 +386,7 @@ pub struct Settings {
     pub use_disable_app_patch: bool,
 
     pub optimizations: Optimizations,
+    pub racing_wheel: crate::integrations::wheel::WheelSettings,
 }
 
 impl Default for Settings {
@@ -438,6 +439,7 @@ impl Default for Settings {
             use_disable_app_patch: false,
 
             optimizations: Optimizations::default(),
+            racing_wheel: Default::default(),
         }
     }
 }

@@ -1379,6 +1379,7 @@ impl Bootstrapper {
             || self.launch.test_mode.active
             || !autoclose.is_empty()
             || s.optimizations.needs_watcher()
+            || s.racing_wheel.enabled
         {
             let data = WatcherData {
                 process_id: pid,
