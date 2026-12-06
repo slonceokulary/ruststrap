@@ -41,10 +41,34 @@ pub fn register_protocol(key: &str, name: &str, handler: &str, handler_param: &s
     }
 }
 
+const MUI_CACHE_KEY: &str =
+    r"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache";
+
+#[cfg(windows)]
+fn app_key(exe: &std::path::Path) -> Option<String> {
+    let name = exe.file_name()?.to_string_lossy().into_owned();
+    Some(format!(r"Software\Classes\Applications\{name}"))
+}
+
+#[cfg(windows)]
+pub fn refresh_display_name() {
+    let exe = paths::application();
+    let path = exe.to_string_lossy().into_owned();
+    if let Ok((mui, _)) = hkcu().create_subkey(MUI_CACHE_KEY) {
+        set_str(&mui, &format!("{path}.FriendlyAppName"), app::PROJECT_NAME);
+    }
+    if let Some(key) = app_key(&exe)
+        && let Ok((app_key, _)) = hkcu().create_subkey(key)
+    {
+        set_str(&app_key, "FriendlyAppName", app::PROJECT_NAME);
+    }
+}
+
 #[cfg(windows)]
 pub fn register_player() {
     let handler = paths::application().to_string_lossy().into_owned();
     register_player_with(&handler, "-player \"%1\"");
+    refresh_display_name();
 }
 
 #[cfg(windows)]
@@ -208,6 +232,9 @@ pub fn set_estimated_size(kb: u64) {
 pub fn delete_uninstall_and_apis_keys() {
     let _ = hkcu().delete_subkey_all(app::UNINSTALL_KEY);
     let _ = hkcu().delete_subkey_all(app::APIS_KEY);
+    if let Some(key) = app_key(&paths::application()) {
+        let _ = hkcu().delete_subkey_all(key);
+    }
 }
 
 const LAYERS_KEY: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers";
