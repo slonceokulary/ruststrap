@@ -5,16 +5,14 @@
 # Ruststrap
 
 A Roblox bootstrapper for Windows. A full rewrite of [Fishstrap](https://github.com/fishstrap/fishstrap)
-in Rust, with a Potato mode for getting the most FPS out of low-end PCs.
+in Rust, with a Potato mode that gets the most FPS out of low-end PCs.
 
-[Download](https://github.com/slonceokulary/ruststrap/releases) ·
+**[Download the latest version](https://github.com/slonceokulary/ruststrap/releases/latest)** ·
 [Potato mode](#potato-mode) ·
 [FAQ](#faq) ·
 [Building](#building)
 
 </div>
-
-<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks-dark.png">
@@ -23,39 +21,36 @@ in Rust, with a Potato mode for getting the most FPS out of low-end PCs.
 
 > [!WARNING]
 > Ruststrap is in **beta**. It works, but it hasn't been tested on many PCs yet, so expect
-> rough edges. Please [report issues](https://github.com/slonceokulary/ruststrap/issues).
-
-> [!NOTE]
-> All of the code in this port was written by Claude (Anthropic's AI model) through Claude Code.
+> rough edges and please [report anything that breaks](https://github.com/slonceokulary/ruststrap/issues).
+> All of its code was written by Claude (Anthropic's AI model) through Claude Code.
 
 ## Quick start
 
-1. Download `ruststrap.exe` from [Releases](https://github.com/slonceokulary/ruststrap/releases)
-   (or [build it](#building)).
-2. Run it and press **Install**. If you used Fishstrap or Bloxstrap, it brings your mods and
-   Fast Flags over.
+1. Download `Ruststrap-v….exe` from the [latest release](https://github.com/slonceokulary/ruststrap/releases/latest).
+2. Run it and press **Install**. If you used Fishstrap or Bloxstrap, your mods and Fast Flags
+   come with you.
 3. Play from the Roblox website like you always do. Roblox now opens through Ruststrap.
 
-Open Ruststrap from the Start menu to get the main menu: launch Roblox, launch Studio, or
-change settings. Needs Windows 10 or newer. No .NET or other runtime.
+That's it. Ruststrap updates itself when a new version comes out. Open it from the Start menu
+to launch Roblox or Studio, or to change settings.
 
-## Differences from Fishstrap
+Needs Windows 10 or newer, nothing else.
+
+## What's different from Fishstrap
 
 Everything Fishstrap does is here: installing and updating Roblox and Studio, channels, mods,
-the Fast Flag editor, Discord Rich Presence, the tray menu, window tweaks, game shortcuts,
-the cleaner and the uninstaller. On top of that:
+the Fast Flag editor, Discord Rich Presence, the tray menu, window tweaks, game shortcuts, the
+cleaner and the uninstaller. On top of that:
 
-- **Lighter.** One 10.6 MB exe instead of a .NET 6 app. Windows are drawn on the CPU, so no
-  GPU driver is loaded into Ruststrap (on laptops with two GPUs that alone saves 60 to 500 MB).
-- **Faster Roblox updates.** Files that didn't change since the last version are reused
-  instead of extracted again, and downloads are checked while they stream.
-- **Faster launches.** The update check and the Roblox version lookup run at the same time
-  instead of one after another.
-- **Better matchmaking.** Joins a server in the datacenter city closest to you and never
-  sends you to another continent.
-- **Potato mode and a Performance page** (below).
-- **Translated** into Polski, Deutsch, Español, Français, Português (Brasil) and Русский.
-  It follows your Windows language.
+- **Lighter.** One 10.6 MB exe instead of a .NET 6 app. Its windows are drawn without the
+  graphics driver, which alone saves 60 to 500 MB on laptops with two GPUs.
+- **Faster Roblox updates.** Files that didn't change are reused instead of extracted again.
+- **Faster launches.** The update check and the Roblox version lookup run at the same time.
+- **Better matchmaking.** Joins the datacenter closest to you and never sends you to another
+  continent.
+- **Potato mode** (below).
+- **7 languages.** English, Polski, Deutsch, Español, Français, Português (Brasil) and Русский,
+  following your Windows language.
 - **One launch window.** Fishstrap's 10 launch window styles got removed because they looked
   like shit.
 
@@ -71,64 +66,68 @@ the cleaner and the uninstaller. On top of that:
 
 ## Potato mode
 
-One switch on the Performance page that sets everything below. Each part can also be set on
-its own.
+One switch in Settings → Performance that turns on everything below. You can also pick
+individual options on the same page.
 
 | Where | What changes |
 | --- | --- |
-| **Roblox** | Graphics level 1, lowest render quality, mesh detail and textures. No anti-aliasing, grass or sky. Lighting updates frozen, reduced motion, lower render resolution on scaled displays, Direct3D 11, FPS cap 240. |
-| **NVIDIA driver** | A driver profile for Roblox, like NVIDIA Profile Inspector makes: texture LOD bias +15 so textures turn into flat colors, maximum performance power mode, low latency, V-Sync off, high-performance texture filtering. |
-| **Windows**, while Roblox runs | High CPU and GPU priority, kept on performance cores, no power throttling, best power plan, Game Bar recording off, faster windowed presentation, dedicated GPU on laptops, Roblox kept in RAM, crash handler and Roblox's tray app closed. |
+| **Roblox** | Lowest graphics level, render quality, mesh detail and textures. No anti-aliasing, grass or sky. Frozen lighting updates, reduced motion, Direct3D 11, FPS cap 240. |
+| **NVIDIA driver** | A driver profile for Roblox, like NVIDIA Profile Inspector makes: textures turn into flat colors (LOD bias +15), maximum performance power mode, low latency, V-Sync off. |
+| **Windows**, while you play | High CPU and GPU priority, kept on performance cores, no power throttling, best power plan, Game Bar recording off, dedicated GPU on laptops, Roblox kept in RAM. |
 
-The Roblox part only uses Fast Flags on Roblox's
-[official allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569)
-and Roblox's own settings file, so every option actually takes effect. Turning Potato mode off
-puts everything back, including the exact driver settings you had before.
+Everything on the Roblox side uses Fast Flags from Roblox's
+[official allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569),
+so it all takes effect. Turning Potato mode off puts everything back, including the exact
+driver settings you had before.
 
 <p align="center"><img src="docs/images/settings-nvidia.png" width="80%" alt="NVIDIA driver settings"></p>
 
 ## FAQ
 
-**Can this get me banned?**
-Ruststrap doesn't inject anything into Roblox or touch it while it runs. It writes the same
-settings files and allowlisted flags Roblox reads on its own, plus Windows and driver settings.
+**Can this get me banned?**<br>
+Ruststrap never injects anything into Roblox or touches it while it runs. It only writes the
+settings files and allowlisted Fast Flags that Roblox reads on its own, plus Windows and driver
+settings.
 
-**Can I get more than 240 FPS?**
-No. Roblox caps the frame rate at 240 and ignores the old unlock flag
-(`DFIntTaskSchedulerTargetFps`). Getting past it needs tools Roblox's anti-cheat blocks.
+**Windows says "Windows protected your PC".**<br>
+The exe isn't code-signed yet, so SmartScreen doesn't know it. Click **More info → Run anyway**.
 
-**I don't have an NVIDIA GPU.**
-The Roblox and Windows parts of Potato mode work on any PC. The NVIDIA section is greyed
-out when no NVIDIA driver is found.
+**Can I get more than 240 FPS?**<br>
+No. Roblox caps the frame rate at 240 and ignores the old unlock flag. Going past it needs
+tools Roblox's anti-cheat blocks.
 
-**Where are my files?**
-`%LocalAppData%\Ruststrap` by default. Settings → Shortcuts has a button to open it.
+**I don't have an NVIDIA graphics card.**<br>
+The Roblox and Windows parts of Potato mode work on every PC. The NVIDIA options are greyed out.
 
-**How do I uninstall?**
-Settings → About → Uninstall, or Windows' installed apps list. Roblox goes back to opening
-with its own launcher, and you can keep your settings and mods if you want to come back.
+**Where are my files?**<br>
+In `%LocalAppData%\Ruststrap`. Settings → Shortcuts has a button that opens the folder.
+
+**How do I uninstall?**<br>
+Settings → About → Uninstall, or Windows' installed apps list. Roblox goes back to its own
+launcher, and you can keep your settings and mods in case you come back.
 
 ## Building
 
-Needs a recent stable Rust (edition 2024) and the MSVC build tools.
+You need Rust (stable, edition 2024) and the Visual Studio C++ build tools.
 
 ```powershell
-cargo build --release               # target\release\ruststrap.exe
-cargo test                          # offline tests
-cargo test -- --ignored             # live tests: Roblox CDN, Discord, NVIDIA driver
-ruststrap.exe -benchmark <folder>   # the Roblox install/update benchmark
+cargo build --release              # target\release\ruststrap.exe
+cargo test                         # offline tests
+cargo test -- --ignored            # live tests: Roblox CDN, Discord, NVIDIA driver
+ruststrap.exe -benchmark <folder>  # Roblox install and update benchmark
 ```
 
-| Folder | Contents |
+| Folder | What's in it |
 | --- | --- |
 | `src/bootstrap` | installing, updating and launching Roblox, mods, cleaner |
-| `src/roblox` | deployments, Fast Flags, Roblox's config files |
-| `src/integrations` | activity tracking, Discord, tray, matchmaking |
+| `src/roblox` | Roblox deployments, Fast Flags and config files |
+| `src/integrations` | game activity, Discord, tray menu, matchmaking |
 | `src/performance` | Potato mode, Windows tweaks, NVIDIA driver profile |
-| `src/ui` | windows, translations, icons and the CPU renderer |
-| `src/platform` | Win32 and registry helpers |
+| `src/ui` | the windows, translations, icons and renderer |
+| `src/platform` | Windows API and registry helpers |
 
-Notes on how the port was done are in [docs/PORTING.md](docs/PORTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) to help out, and [docs/PORTING.md](docs/PORTING.md) for
+how the port from Fishstrap was done.
 
 ## Credits
 
@@ -136,5 +135,5 @@ Ruststrap is based on [Fishstrap](https://github.com/fishstrap/fishstrap), which
 [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap). Icons are
 [CodeX Icons](https://github.com/davidabou/icons).
 
-MIT licensed, see [LICENSE](LICENSE) and [LICENSE.Bloxstrap](LICENSE.Bloxstrap).
-Not affiliated with Roblox Corporation or NVIDIA.
+MIT licensed, see [LICENSE](LICENSE) and [LICENSE.Bloxstrap](LICENSE.Bloxstrap). Not affiliated
+with Roblox Corporation or NVIDIA.

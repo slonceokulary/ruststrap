@@ -1,16 +1,19 @@
-name: Feature Request
-title: "[REQ] "
-description: Suggest a feature that should be added
+name: Feature request
+title: "[Idea] "
+description: Suggest something Ruststrap should do
 body:
   - type: markdown
     attributes:
       value: |
-        ### **Preliminary instructions**
-        - Please first check to see if your idea has already been suggested. You can check by [searching all previous issues](https://github.com/slonceokulary/ruststrap/issues?q=is%3Aissue).
-        - If your feature suggestion is to do with Roblox itself, please consider that what's possible is heavily constrained by what [FastFlags](https://github.com/pizzaboxer/bloxstrap/wiki/A-guide-to-FastFlags) are available.
+        Please [search the existing issues](https://github.com/slonceokulary/ruststrap/issues?q=is%3Aissue) first.
+
+        Ideas that change Roblox itself are limited to the Fast Flags on Roblox's
+        [official allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569),
+        since Roblox ignores everything else.
   - type: textarea
-    id: what-happened
+    id: idea
     attributes:
-      label: What idea do you have?
+      label: What's your idea?
+      description: What should it do, and what problem does it solve for you?
     validations:
       required: true

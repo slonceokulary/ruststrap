@@ -1,8 +1,7 @@
 # How Ruststrap was ported from Fishstrap
 
 The C# codebase was mapped with [rust-anything](https://github.com/erkamyaman/rust-anything)
-(`rust-anything analyze --whole-app`; output in [rust-anything-plan.md](rust-anything-plan.md)),
-then ported module by module. The behaviour of the pure parts (package manifest parsing,
+(`rust-anything analyze --whole-app`) and then ported module by module. The behaviour of the pure parts (package manifest parsing,
 launch-argument parsing, join-URI parsing, the log-based activity state machine, Fast Flag
 presets, appStorage patching) is pinned by tests modelled on the original C#.
 
@@ -28,7 +27,7 @@ presets, appStorage patching) is pinned by tests modelled on the original C#.
 | `Integrations/DiscordInvites.cs` | `src/integrations/discord_invites.rs` |
 | `NotifyIconWrapper`, `UI/Elements/ContextMenu/*` | `src/integrations/tray.rs` |
 | `Utility/GameShortcut.cs` | `src/integrations/game_shortcut.rs` |
-| *(new)* | `src/performance/optimizer.rs`, `src/integrations/matchmaking.rs` rewrite, `src/bootstrap/bootstrapper/benchmark.rs` |
+| *(new)* | `src/performance/optimizer.rs` (Potato mode, Windows tweaks), `src/performance/nvidia.rs` (NVIDIA driver profile), `src/integrations/matchmaking.rs` rewrite, `src/bootstrap/bootstrapper/benchmark.rs`, `src/ui/sdf.rs` (smooth rounded shapes) |
 
 Bugs found and fixed during the port (present in the original):
 

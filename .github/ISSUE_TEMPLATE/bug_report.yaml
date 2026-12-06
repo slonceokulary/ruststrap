@@ -1,36 +1,35 @@
-name: Bug Report
-title: "[BUG] "
-description: Report a problem you're having
+name: Bug report
+title: "[Bug] "
+description: Something doesn't work the way it should
 body:
   - type: input
     id: version
     attributes:
-      label: Ruststrap Version
-      description: "What version of Ruststrap are you using?"
-      placeholder: "v2.9.0.0"
+      label: Ruststrap version
+      description: Settings → About shows it.
+      placeholder: "1.0.0-beta.4"
     validations:
       required: true
   - type: textarea
     id: what-happened
     attributes:
-      label: What problem did you encounter?
-      description: Provide a comprehensive description of the problem you're facing. Don't forget to attach any additional resources you may have, such as log files and screenshots.
+      label: What happened?
+      description: What you expected, what happened instead, and any error message you saw. Screenshots help.
     validations:
       required: true
   - type: textarea
     id: repro-steps
     attributes:
-      label: How do you reproduce the problem?
-      description: Include the steps to reproduce the problem from start to finish. Include details such as FastFlags you added and settings you changed.
+      label: How can we make it happen?
+      description: Steps from start to finish, and any settings, Fast Flags or Potato mode options you changed.
       placeholder: |
-        1. Go to '...'
-        2. Click on '...'
-        3. Scroll down to '...'
-        4. See error
-  - type: textarea
-    id: log
+        1. Open Settings → Performance
+        2. Turn on '...'
+        3. Launch Roblox
+        4. See the problem
+  - type: input
+    id: pc
     attributes:
-      label: Ruststrap Log
-      description: If you're getting a Ruststrap Exception error, upload your log file here. Otherwise, just leave it empty.
-      value: "N/A"
-      render: text
+      label: Your PC
+      description: Windows version and graphics card.
+      placeholder: "Windows 11, NVIDIA GTX 1650"
